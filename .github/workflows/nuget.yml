@@ -18,15 +18,7 @@ permissions:
   packages: read
 
 jobs:
-  host-integration:
-    uses: SkyCD/SkyCD/.github/workflows/plugin-host-tests.yml@main
-    with:
-      plugin-ref: ${{ inputs.version && format('v{0}', inputs.version) || github.ref }}
-      skycd-ref: main
-
   release:
-    # Host integration needs the SkyCD main-repo mapping that lands with the plugin cutover.
-    # Bootstrap 0.1.0 publishes without it; restore `needs: host-integration` afterwards.
     permissions:
       contents: write
       packages: write

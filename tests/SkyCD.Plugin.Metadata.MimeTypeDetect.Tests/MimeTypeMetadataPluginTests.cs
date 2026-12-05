@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using MimeDetective;
@@ -28,6 +29,14 @@ public sealed class MimeTypeMetadataPluginTests
         0x50, 0x4b, 0x03, 0x04, 0x14, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
         0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
     ];
+
+    [Fact]
+    public void AssemblyDeclaresItsPriorityAndHasNoProviderPrerequisite()
+    {
+        var metadata = typeof(MimeTypeMetadataPlugin).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>();
+        Assert.Equal("1000", Assert.Single(metadata, item => item.Key == "SkyCD.Metadata.Priority").Value);
+        Assert.DoesNotContain(metadata, item => item.Key == "SkyCD.OnlineMetadata.Requires");
+    }
 
     [Fact]
     public void Descriptor_MatchesAnySourceAndDeclaresMimeTypeField()
