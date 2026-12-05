@@ -1,0 +1,44 @@
+name: Plugin NuGet
+
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Published marketplace version to mirror to GitHub Packages
+        type: string
+        required: false
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  host-integration:
+    uses: SkyCD/SkyCD/.github/workflows/plugin-host-tests.yml@main
+    with:
+      plugin-ref: ${{ inputs.version && format('v{0}', inputs.version) || github.ref }}
+      skycd-ref: main
+
+  release:
+    # Host integration needs the SkyCD main-repo mapping that lands with the plugin cutover.
+    # Bootstrap 0.1.0 publishes without it; restore `needs: host-integration` afterwards.
+    permissions:
+      contents: write
+      packages: write
+    uses: SkyCD/SkyCD/.github/workflows/plugin-release.yml@main
+    with:
+      publish: ${{ github.event_name == 'push' && github.ref_type == 'tag' || github.event_name == 'workflow_dispatch' && inputs.version != '' }}
+      version: ${{ inputs.version || '' }}
+      skycd-ref: main
+
+  pack:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm shared release validation completed
+        run: echo "Shared release validation completed successfully."
