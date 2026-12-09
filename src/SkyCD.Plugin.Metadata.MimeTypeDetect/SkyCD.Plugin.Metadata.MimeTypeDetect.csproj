@@ -7,7 +7,7 @@
         <Authors>SkyCD</Authors>
         <AssemblyTitle>MIME Type Detection</AssemblyTitle>
         <Description>Refines a generic media type from file signatures before other metadata plugins run.</Description>
-        <Version>0.1.0</Version>
+        <Version>0.1.1</Version>
         <RepositoryUrl>https://github.com/SkyCD/SkyCD.Plugin.Metadata.MimeTypeDetect</RepositoryUrl>
         <PackageProjectUrl>$(RepositoryUrl)</PackageProjectUrl>
         <PackageLicenseExpression>Zlib</PackageLicenseExpression>

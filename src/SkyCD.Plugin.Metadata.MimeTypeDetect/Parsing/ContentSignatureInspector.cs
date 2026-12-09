@@ -53,18 +53,14 @@ internal sealed class ContentSignatureInspector
         this.inspector = inspector ?? throw new ArgumentNullException(nameof(inspector));
 
     /// <summary>Returns the detected type, or null when the bytes are empty, unknown or ambiguous.</summary>
-    public async Task<string?> DetectAsync(IMediaSource source, CancellationToken cancellationToken)
+    public async Task<string?> DetectAsync(MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(source);
-
-        var length = Math.Min(source.Length, Math.Min(source.RemainingReadBytes, MaxHeaderBytes));
-        if (length <= 0)
-        {
-            return null;
-        }
-
-        var header = await source.ReadAsync(0, (int)length, cancellationToken).ConfigureAwait(false);
-        return Detect(header.Span);
+        ArgumentNullException.ThrowIfNull(input);
+        using var range = input.OpenFileStream(0, MaxHeaderBytes);
+        var header = new byte[range.Length];
+        var read = await range.ReadAtLeastAsync(header, header.Length, throwOnEndOfStream: false, cancellationToken)
+            .ConfigureAwait(false);
+        return Detect(header.AsSpan(0, read));
     }
 
     internal string? Detect(ReadOnlySpan<byte> header)

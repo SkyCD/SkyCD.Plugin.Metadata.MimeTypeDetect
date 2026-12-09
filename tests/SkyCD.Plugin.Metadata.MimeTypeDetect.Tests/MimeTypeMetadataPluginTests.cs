@@ -47,12 +47,11 @@ public sealed class MimeTypeMetadataPluginTests
         Assert.Contains("*", plugin.Descriptor.ContentTypes);
         Assert.Equal(MimeTypeSchema.MimeTypeFieldKey,
             Assert.Single(plugin.Descriptor.Schema.Fields).Key);
-        Assert.Equal(MediaMetadataType.Text, Assert.Single(plugin.Descriptor.Schema.Fields).Type);
         Assert.False(plugin.Descriptor.IsOptIn);
     }
 
     [Fact]
-    public async Task ExtractAsync_DetectsPngAndPdfFromSignatures()
+    public async Task GatherAsync_DetectsPngAndPdfFromSignatures()
     {
         var plugin = new MimeTypeMetadataPlugin();
 
@@ -61,7 +60,7 @@ public sealed class MimeTypeMetadataPluginTests
     }
 
     [Fact]
-    public async Task ExtractAsync_ReturnsNoValuesWhenContentIsUnknownOrEmpty()
+    public async Task GatherAsync_ReturnsNoValuesWhenContentIsUnknownOrEmpty()
     {
         var plugin = new MimeTypeMetadataPlugin();
 
@@ -71,7 +70,7 @@ public sealed class MimeTypeMetadataPluginTests
     }
 
     [Fact]
-    public async Task ExtractAsync_KeepsArchiveContainersUnrefined()
+    public async Task GatherAsync_KeepsArchiveContainersUnrefined()
     {
         var plugin = new MimeTypeMetadataPlugin();
 
@@ -79,7 +78,7 @@ public sealed class MimeTypeMetadataPluginTests
     }
 
     [Fact]
-    public async Task ExtractAsync_IgnoresTruncatedSignature()
+    public async Task GatherAsync_IgnoresTruncatedSignature()
     {
         var plugin = new MimeTypeMetadataPlugin();
 
@@ -87,12 +86,11 @@ public sealed class MimeTypeMetadataPluginTests
     }
 
     [Fact]
-    public async Task ExtractAsync_ReadsOnlyTheBoundedHeader()
+    public async Task GatherAsync_ReadsOnlyTheBoundedHeader()
     {
-        var source = new ByteSource(new byte[ContentSignatureInspector.MaxHeaderBytes * 2]);
+        using var source = new ByteSource(new byte[ContentSignatureInspector.MaxHeaderBytes * 2]);
 
-        _ = await new MimeTypeMetadataPlugin().ExtractAsync(
-            new MediaItem(".bin", "application/octet-stream", source.Length), source, null, CancellationToken.None);
+        await GatherAsync(new MimeTypeMetadataPlugin(), source);
 
         Assert.Equal(ContentSignatureInspector.MaxHeaderBytes, source.RequestedCount);
         Assert.Equal(0, source.RequestedOffset);
@@ -131,12 +129,24 @@ public sealed class MimeTypeMetadataPluginTests
 
     private static async Task<string?> DetectAsync(MimeTypeMetadataPlugin plugin, byte[] content)
     {
-        var source = new ByteSource(content);
-        var result = await plugin.ExtractAsync(
-            new MediaItem(".bin", "application/octet-stream", content.Length), source, null,
-            CancellationToken.None);
-        var value = result.Values.SingleOrDefault();
-        return value?.Key == MimeTypeSchema.MimeTypeFieldKey ? value.Text : value is null ? null : "unexpected";
+        using var source = new ByteSource(content);
+        return await GatherAsync(plugin, source);
+    }
+
+    private static async Task<string?> GatherAsync(MimeTypeMetadataPlugin plugin, Stream source)
+    {
+        using var input = new MetadataGatheringInput("source.bin", source);
+        var properties = new Dictionary<string, object> { ["ContentType"] = "application/octet-stream" };
+        var target = MetadataTarget.Text("source.bin");
+        Assert.True(plugin.IsSupported(target, input, properties));
+        var result = await plugin.GatherAsync(target, properties, input, CancellationToken.None);
+        if (result.Skipped)
+        {
+            Assert.DoesNotContain(MimeTypeSchema.MimeTypeFieldKey, properties.Keys);
+            return null;
+        }
+        Assert.True(result.Succeeded);
+        return Assert.IsType<string>(properties[MimeTypeSchema.MimeTypeFieldKey]);
     }
 
     private static DefinitionMatch Match(long points, string mimeType) => new()
@@ -152,25 +162,16 @@ public sealed class MimeTypeMetadataPluginTests
             [.. matches];
     }
 
-    private sealed class ByteSource(byte[] content) : IMediaSource
+    private sealed class ByteSource(byte[] content) : MemoryStream(content, writable: false)
     {
-        public long RemainingReadBytes => content.Length;
-
-        public long Length => content.Length;
-
-        public int RequestedOffset { get; private set; } = -1;
-
+        public long RequestedOffset { get; private set; } = -1;
         public int RequestedCount { get; private set; } = -1;
 
-        public ValueTask<ReadOnlyMemory<byte>> ReadAsync(long offset, int count,
-            CancellationToken cancellationToken)
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
         {
-            cancellationToken.ThrowIfCancellationRequested();
-            RequestedOffset = (int)offset;
-            RequestedCount = count;
-            var start = (int)Math.Min(offset, content.Length);
-            var length = Math.Min(count, content.Length - start);
-            return ValueTask.FromResult(new ReadOnlyMemory<byte>(content, start, length));
+            RequestedOffset = Position;
+            RequestedCount = buffer.Length;
+            return base.ReadAsync(buffer, cancellationToken);
         }
     }
 }
