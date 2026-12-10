@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
@@ -45,7 +46,7 @@ public sealed class MimeTypeMetadataPluginTests
 
         Assert.Contains("*", plugin.Descriptor.Extensions);
         Assert.Contains("*", plugin.Descriptor.ContentTypes);
-        Assert.Equal(MimeTypeSchema.MimeTypeFieldKey,
+        Assert.Equal(KnownPropertyKeys.MimeType,
             Assert.Single(plugin.Descriptor.Schema.Fields).Key);
         Assert.False(plugin.Descriptor.IsOptIn);
     }
@@ -136,17 +137,17 @@ public sealed class MimeTypeMetadataPluginTests
     private static async Task<string?> GatherAsync(MimeTypeMetadataPlugin plugin, Stream source)
     {
         using var input = new MetadataGatheringInput("source.bin", source);
-        var properties = new Dictionary<string, object> { ["ContentType"] = "application/octet-stream" };
+        var properties = new Dictionary<string, object> { [KnownPropertyKeys.MimeType] = "application/octet-stream" };
         var target = MetadataTarget.Text("source.bin");
         Assert.True(plugin.IsSupported(target, input, properties));
         var result = await plugin.GatherAsync(target, properties, input, CancellationToken.None);
         if (result.Skipped)
         {
-            Assert.DoesNotContain(MimeTypeSchema.MimeTypeFieldKey, properties.Keys);
+            Assert.Equal("application/octet-stream", properties[KnownPropertyKeys.MimeType]);
             return null;
         }
         Assert.True(result.Succeeded);
-        return Assert.IsType<string>(properties[MimeTypeSchema.MimeTypeFieldKey]);
+        return Assert.IsType<string>(properties[KnownPropertyKeys.MimeType]);
     }
 
     private static DefinitionMatch Match(long points, string mimeType) => new()

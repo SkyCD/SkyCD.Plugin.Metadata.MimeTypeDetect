@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System.Collections.Generic;
 using System;
 using System.Threading;
@@ -54,7 +55,7 @@ public sealed class MimeTypeMetadataPlugin : IMetadataGatherer
         if (detected is null)
             return MetadataGatheringResult.Skip(SourceId);
 
-        properties[MimeTypeSchema.MimeTypeFieldKey] = detected;
+        properties[KnownPropertyKeys.MimeType] = detected;
         return MetadataGatheringResult.Success(SourceId);
     }
 }
