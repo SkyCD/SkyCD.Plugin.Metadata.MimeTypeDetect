@@ -11,7 +11,7 @@ namespace SkyCD.Plugin.Metadata.MimeTypeDetect.Models;
 internal static class MimeTypeSchema
 {
 
-    public static MediaMetadataSchema Instance { get; } = new(
+    public static MediaDescriptor Instance { get; } = new(
         "skycd.file.mime-type",
         2,
         [KnownPropertyKeys.MimeType]);

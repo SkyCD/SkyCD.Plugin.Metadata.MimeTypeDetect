@@ -16,7 +16,7 @@ namespace SkyCD.Plugin.Metadata.MimeTypeDetect;
 /// </summary>
 public sealed class MimeTypeMetadataPlugin : IMetadataGatherer
 {
-    public string SourceId => Descriptor.Schema.Id;
+    public string SourceId => Descriptor.SchemaId;
     public string DisplayName => "Mime Type Metadata";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public MediaDescriptor FileDescriptor => Descriptor;
@@ -30,11 +30,7 @@ public sealed class MimeTypeMetadataPlugin : IMetadataGatherer
 
     public const string PluginIdValue = "skycd.metadata-mime-type";
 
-    private static readonly MediaDescriptor PluginDescriptor = new(
-        ["*"],
-        ["*"],
-        MimeTypeSchema.Instance,
-        Priority: 1000);
+    private static readonly MediaDescriptor PluginDescriptor = MimeTypeSchema.Instance with { Extensions = ["*"], ContentTypes = ["*"], Priority = 1000 };
 
     private readonly ContentSignatureInspector inspector;
 
