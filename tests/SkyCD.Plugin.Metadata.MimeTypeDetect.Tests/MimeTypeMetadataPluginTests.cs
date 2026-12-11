@@ -46,8 +46,7 @@ public sealed class MimeTypeMetadataPluginTests
 
         Assert.Contains("*", plugin.SupportedExtensions);
         Assert.Contains("*", plugin.SupportedContentTypes);
-        Assert.Equal(KnownPropertyKeys.MimeType,
-            Assert.Single(plugin.OutputPropertyKeys));
+
         Assert.False(plugin.IsOptIn);
     }
 

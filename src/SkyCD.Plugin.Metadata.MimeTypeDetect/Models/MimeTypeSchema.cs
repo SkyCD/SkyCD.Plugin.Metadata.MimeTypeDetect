@@ -12,5 +12,4 @@ namespace SkyCD.Plugin.Metadata.MimeTypeDetect.Models;
 internal static class MimeTypeSchema
 {
 
-    public static readonly IReadOnlyList<string> InstancePropertyKeys = [KnownPropertyKeys.MimeType];
 }
