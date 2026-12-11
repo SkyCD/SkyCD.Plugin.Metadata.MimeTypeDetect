@@ -14,5 +14,5 @@ internal static class MimeTypeSchema
     public static MediaMetadataSchema Instance { get; } = new(
         "skycd.file.mime-type",
         2,
-        [new MediaMetadataField(KnownPropertyKeys.MimeType)]);
+        [KnownPropertyKeys.MimeType]);
 }

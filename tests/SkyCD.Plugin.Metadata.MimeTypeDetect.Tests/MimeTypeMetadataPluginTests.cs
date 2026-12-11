@@ -47,7 +47,7 @@ public sealed class MimeTypeMetadataPluginTests
         Assert.Contains("*", plugin.Descriptor.Extensions);
         Assert.Contains("*", plugin.Descriptor.ContentTypes);
         Assert.Equal(KnownPropertyKeys.MimeType,
-            Assert.Single(plugin.Descriptor.Schema.Fields).Key);
+            Assert.Single(plugin.Descriptor.Schema.PropertyKeys));
         Assert.False(plugin.Descriptor.IsOptIn);
     }
 
