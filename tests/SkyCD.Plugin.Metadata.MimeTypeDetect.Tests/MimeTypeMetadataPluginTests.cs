@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
@@ -10,7 +10,6 @@ using System.Threading.Tasks;
 using MimeDetective;
 using MimeDetective.Engine;
 using MimeDetective.Storage;
-using SkyCD.Plugin.Metadata.MimeTypeDetect.Models;
 using SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing;
 using SkyCD.SDK.Capabilities.Media;
 using Xunit;
@@ -39,16 +38,20 @@ public sealed class MimeTypeMetadataPluginTests
         Assert.DoesNotContain(metadata, item => item.Key == "SkyCD.OnlineMetadata.Requires");
     }
 
-    [Fact]
-    public void Descriptor_MatchesAnySourceAndDeclaresMimeTypeField()
+    [Theory]
+    [InlineData("unknown", null, true)]
+    [InlineData("source.unknown", "application/octet-stream", true)]
+    [InlineData("source.unknown", "image/png", false)]
+    [InlineData(null, null, false)]
+    public void IsSupportedDecidesWhetherToInspectTheFile(string? fileName, string? mimeType, bool supported)
     {
-        var plugin = new MimeTypeMetadataPlugin();
+        using var input = new MetadataGatheringInput
+        {
+            FileName = fileName,
+            MimeType = mimeType
+        };
 
-        Assert.Contains("*", plugin.Descriptor.Extensions);
-        Assert.Contains("*", plugin.Descriptor.ContentTypes);
-        Assert.Equal(KnownPropertyKeys.MimeType,
-            Assert.Single(plugin.Descriptor.Schema.Fields).Key);
-        Assert.False(plugin.Descriptor.IsOptIn);
+        Assert.Equal(supported, new MimeTypeMetadataPlugin().IsSupported(input));
     }
 
     [Fact]
@@ -136,10 +139,10 @@ public sealed class MimeTypeMetadataPluginTests
 
     private static async Task<string?> GatherAsync(MimeTypeMetadataPlugin plugin, Stream source)
     {
-        using var input = new MetadataGatheringInput("source.bin", source);
         var properties = new Dictionary<string, object> { [KnownPropertyKeys.MimeType] = "application/octet-stream" };
         var target = MetadataTarget.Text("source.bin");
-        Assert.True(plugin.IsSupported(target, input, properties));
+        using var input = new MetadataGatheringInput("source.bin", source) { MimeType = "application/octet-stream" };
+        Assert.True(plugin.IsSupported(input));
         var result = await plugin.GatherAsync(target, properties, input, CancellationToken.None);
         if (result.Skipped)
         {
