@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using SkyCD.SDK.Capabilities.Properties;
 using SkyCD.SDK.Capabilities.Media;
 
@@ -11,8 +12,5 @@ namespace SkyCD.Plugin.Metadata.MimeTypeDetect.Models;
 internal static class MimeTypeSchema
 {
 
-    public static MediaDescriptor Instance { get; } = new(
-        "skycd.file.mime-type",
-        2,
-        [KnownPropertyKeys.MimeType]);
+    public static readonly IReadOnlyList<string> InstancePropertyKeys = [KnownPropertyKeys.MimeType];
 }

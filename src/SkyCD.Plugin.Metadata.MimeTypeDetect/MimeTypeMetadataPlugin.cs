@@ -16,11 +16,9 @@ namespace SkyCD.Plugin.Metadata.MimeTypeDetect;
 /// </summary>
 public sealed class MimeTypeMetadataPlugin : IMetadataGatherer
 {
-    public string SourceId => Descriptor.SchemaId;
+    public string SourceId => OutputSchemaId;
     public string DisplayName => "Mime Type Metadata";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public MediaDescriptor FileDescriptor => Descriptor;
-
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
         IDictionary<string, object> properties) => input.FileName is not null;
 
@@ -30,7 +28,7 @@ public sealed class MimeTypeMetadataPlugin : IMetadataGatherer
 
     public const string PluginIdValue = "skycd.metadata-mime-type";
 
-    private static readonly MediaDescriptor PluginDescriptor = MimeTypeSchema.Instance with { Extensions = ["*"], ContentTypes = ["*"], Priority = 1000 };
+
 
     private readonly ContentSignatureInspector inspector;
 
@@ -41,7 +39,14 @@ public sealed class MimeTypeMetadataPlugin : IMetadataGatherer
     internal MimeTypeMetadataPlugin(ContentSignatureInspector inspector) =>
         this.inspector = inspector ?? throw new ArgumentNullException(nameof(inspector));
 
-    public MediaDescriptor Descriptor => PluginDescriptor;
+    public string OutputSchemaId => "skycd.file.mime-type";
+    public int OutputSchemaVersion => 2;
+    public IReadOnlyList<string> OutputPropertyKeys => MimeTypeSchema.InstancePropertyKeys;
+    public IReadOnlyDictionary<string, string>? OutputUnits => null;
+    public IReadOnlyList<string> FileExtensions => ["*"];
+    public IReadOnlyList<string> FileContentTypes => ["*"];
+    public int FilePriority => 1000;
+    public bool IsFileOptIn => false;
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
