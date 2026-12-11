@@ -18,7 +18,7 @@ public sealed class MimeTypeMetadataPlugin : IMetadataGatherer
     public string SourceId => "skycd.file.mime-type";
     public string DisplayName => "Mime Type Metadata";
     public bool IsSupported(MetadataGatheringInput input) =>
-        input.FileName is not null && input.OnlineLookup is null &&
+        input.FileName is not null &&
         ContentSignatureInspector.CanRefine(input.Properties.TryGetValue(KnownPropertyKeys.MimeType, out var type)
             ? type as string : null);
 
