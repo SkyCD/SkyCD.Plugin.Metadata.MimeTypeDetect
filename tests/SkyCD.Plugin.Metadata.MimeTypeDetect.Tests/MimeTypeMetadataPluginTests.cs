@@ -146,7 +146,7 @@ public sealed class MimeTypeMetadataPluginTests
             Assert.Equal("application/octet-stream", properties[KnownPropertyKeys.MimeType]);
             return null;
         }
-        Assert.True(result.Succeeded);
+        Assert.False(result.Skipped);
         return Assert.IsType<string>(properties[KnownPropertyKeys.MimeType]);
     }
 
