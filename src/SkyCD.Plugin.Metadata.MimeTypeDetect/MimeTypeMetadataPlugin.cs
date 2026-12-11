@@ -43,10 +43,10 @@ public sealed class MimeTypeMetadataPlugin : IMetadataGatherer
     public int OutputSchemaVersion => 2;
     public IReadOnlyList<string> OutputPropertyKeys => MimeTypeSchema.InstancePropertyKeys;
     public IReadOnlyDictionary<string, string>? OutputUnits => null;
-    public IReadOnlyList<string> FileExtensions => ["*"];
-    public IReadOnlyList<string> FileContentTypes => ["*"];
-    public int FilePriority => 1000;
-    public bool IsFileOptIn => false;
+    public IReadOnlyList<string> SupportedExtensions => ["*"];
+    public IReadOnlyList<string> SupportedContentTypes => ["*"];
+    public int GatheringPriority => 1000;
+    public bool IsOptIn => false;
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)

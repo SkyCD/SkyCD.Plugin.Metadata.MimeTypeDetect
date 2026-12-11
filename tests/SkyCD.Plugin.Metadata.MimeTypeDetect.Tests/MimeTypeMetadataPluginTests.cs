@@ -44,11 +44,11 @@ public sealed class MimeTypeMetadataPluginTests
     {
         var plugin = new MimeTypeMetadataPlugin();
 
-        Assert.Contains("*", plugin.FileExtensions);
-        Assert.Contains("*", plugin.FileContentTypes);
+        Assert.Contains("*", plugin.SupportedExtensions);
+        Assert.Contains("*", plugin.SupportedContentTypes);
         Assert.Equal(KnownPropertyKeys.MimeType,
             Assert.Single(plugin.OutputPropertyKeys));
-        Assert.False(plugin.IsFileOptIn);
+        Assert.False(plugin.IsOptIn);
     }
 
     [Fact]
