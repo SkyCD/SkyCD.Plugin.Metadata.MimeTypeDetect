@@ -142,7 +142,7 @@ public sealed class MimeTypeMetadataPluginTests
     {
         var properties = new Dictionary<string, object> { [KnownPropertyKeys.MimeType] = "application/octet-stream" };
         var target = MetadataTarget.Text("source.bin");
-        using var input = new MetadataGatheringInput("source.bin", source) { Properties = properties, Target = target };
+        using var input = new MetadataGatheringInput("source.bin", source) { Properties = properties };
         Assert.True(plugin.IsSupported(input));
         var result = await plugin.GatherAsync(target, properties, input, CancellationToken.None);
         if (result.Skipped)
