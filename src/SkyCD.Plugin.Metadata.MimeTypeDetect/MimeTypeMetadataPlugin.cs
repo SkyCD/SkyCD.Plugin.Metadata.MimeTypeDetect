@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.Plugin.Metadata.MimeTypeDetect.Models;
 using SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing;
 using SkyCD.SDK.Capabilities.Media;
 
@@ -11,16 +10,17 @@ namespace SkyCD.Plugin.Metadata.MimeTypeDetect;
 
 /// <summary>
 /// Detects a specific MIME type from file signatures when the catalogued type is generic. The host runs
-/// providers that publish the <c>MimeType</c> field before the other collectors, so a single accepted
-/// detection reaches every later metadata plugin for the same file.
+/// providers in priority order, so a detected
+/// type is available to later gatherers for the same file.
 /// </summary>
 public sealed class MimeTypeMetadataPlugin : IMetadataGatherer
 {
     public string SourceId => "skycd.file.mime-type";
     public string DisplayName => "Mime Type Metadata";
-    public MetadataGatheringScope Scopes => MetadataGatheringScope.File | MetadataGatheringScope.MimeDetection;
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
-        IDictionary<string, object> properties) => input.FileName is not null;
+    public bool IsSupported(MetadataGatheringInput input) =>
+        input.FileName is not null && input.OnlineLookup is null &&
+        ContentSignatureInspector.CanRefine(input.Properties.TryGetValue(KnownPropertyKeys.MimeType, out var type)
+            ? type as string : null);
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
@@ -37,8 +37,6 @@ public sealed class MimeTypeMetadataPlugin : IMetadataGatherer
     internal MimeTypeMetadataPlugin(ContentSignatureInspector inspector) =>
         this.inspector = inspector ?? throw new ArgumentNullException(nameof(inspector));
 
-    public IReadOnlyList<string> SupportedExtensions => ["*"];
-    public IReadOnlyList<string> SupportedContentTypes => ["*"];
     public int GatheringPriority => 1000;
     public bool IsOptIn => false;
 

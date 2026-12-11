@@ -99,6 +99,12 @@ internal sealed class ContentSignatureInspector
         return candidates.Length == 1 ? candidates[0] : null;
     }
 
+    internal static bool CanRefine(string? mimeType)
+    {
+        var normalized = Normalize(mimeType);
+        return normalized is null || normalized.IndexOf('/') < 1 || GenericTypes.Contains(normalized);
+    }
+
     private static string? Normalize(string? mimeType)
     {
         if (string.IsNullOrWhiteSpace(mimeType))
