@@ -48,8 +48,7 @@ public sealed class MimeTypeMetadataPluginTests
         using var input = new MetadataGatheringInput
         {
             FileName = fileName,
-            Properties = mimeType is null ? new Dictionary<string, object>() :
-                new Dictionary<string, object> { [KnownPropertyKeys.MimeType] = mimeType }
+            MimeType = mimeType
         };
 
         Assert.Equal(supported, new MimeTypeMetadataPlugin().IsSupported(input));
@@ -142,7 +141,7 @@ public sealed class MimeTypeMetadataPluginTests
     {
         var properties = new Dictionary<string, object> { [KnownPropertyKeys.MimeType] = "application/octet-stream" };
         var target = MetadataTarget.Text("source.bin");
-        using var input = new MetadataGatheringInput("source.bin", source) { Properties = properties };
+        using var input = new MetadataGatheringInput("source.bin", source) { MimeType = "application/octet-stream" };
         Assert.True(plugin.IsSupported(input));
         var result = await plugin.GatherAsync(target, properties, input, CancellationToken.None);
         if (result.Skipped)
