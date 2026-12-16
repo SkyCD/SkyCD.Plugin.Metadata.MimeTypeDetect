@@ -1,59 +1,80 @@
-# MIME Type Detection for SkyCD
+[![License](https://img.shields.io/github/license/SkyCD/SkyCD.Plugin.Metadata.MimeTypeDetect?style=flat-square)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/SkyCD/SkyCD.Plugin.Metadata.MimeTypeDetect?style=flat-square)](https://github.com/SkyCD/SkyCD.Plugin.Metadata.MimeTypeDetect/releases)
+[![Build status](https://img.shields.io/github/actions/workflow/status/SkyCD/SkyCD.Plugin.Metadata.MimeTypeDetect/plugin-tests.yml?branch=main&style=flat-square)](https://github.com/SkyCD/SkyCD.Plugin.Metadata.MimeTypeDetect/actions/workflows/plugin-tests.yml?branch=main)
+[![Downloads](https://img.shields.io/github/downloads/SkyCD/SkyCD.Plugin.Metadata.MimeTypeDetect/total?style=flat-square)](https://github.com/SkyCD/SkyCD.Plugin.Metadata.MimeTypeDetect/releases)
+[![SkyCD v3.0+](https://img.shields.io/badge/SkyCD-v3.0%2B-blue?style=flat-square)](https://github.com/SkyCD/SkyCD/releases)
 
-Refines a generic media type — `application/octet-stream`, `*/*` or an unknown value — from the
-file's leading bytes before other metadata plugins collect data, so later providers see the
-specific type. A type that is already specific is never second-guessed.
+# MIME Type Detection
 
-## Install and use
+A MIME type is the standardized label for a kind of file, like `image/png` or `application/pdf`.
+SkyCD records a type for each catalog entry, and entries often carry a generic label such as
+`application/octet-stream` because the file extension is missing or wrong. This plugin looks at
+the file's own leading bytes and replaces that generic label with the specific one, so SkyCD
+knows what kind of file each entry really is. It only changes the recorded type; your files and
+the rest of your catalog data stay untouched.
 
-In SkyCD 3, open **Options → Plugins → Browse**, search for **MIME Type Detection**, and install
-the plugin. Restart SkyCD, then scan or rescan the media. The detector claims every source and is
-run ahead of the other collectors; a single accepted detection reaches every later provider for the
-same file.
+## What this plugin supports
 
-## Detection policy
+- Detection reads the first 64 KiB of each file and matches them against the built-in default
+  signature pack of [Mime-Detective](https://github.com/MediatedCommunications/Mime-Detective),
+  which covers hundreds of common formats. The file extension plays no part; a PNG is found by
+  its signature even if it is named `photo.txt`.
+- The plugin only acts when the recorded type is missing or generic: placeholders such as
+  `*/*`, `application/octet-stream`, download placeholders, and archive aliases like
+  `application/x-zip-compressed`. A type that is already specific is never replaced.
+- The result is stored in the entry's `mimetype` property as a lowercase `type/subtype` value,
+  such as `image/png`. It appears in the entry's Properties (Alt+Enter) after the file is
+  scanned or rescanned.
+- Detection is conservative. A type is written only when every highest-ranked signature match
+  agrees on one specific value. Truncated files, empty files and content that matches no
+  signature keep the existing type.
+- The plugin also runs ahead of the other metadata plugins, so a refined type is available to
+  them for the same file.
 
-- Only the first 64 KiB are read, through the bounded media source; no file path is used.
-- A type is reported only when every highest-ranked signature match agrees on one specific value.
-  Ambiguous signatures, truncated files and archive containers such as ZIP keep the existing type.
-- Generic values (`application/octet-stream`, `*/*`, download placeholders and archive aliases) are
-  never published.
-- Detection is best effort: unreadable, remote, short or malformed files produce no value and do
-  not fail the metadata pass.
+### Not supported
 
-The plugin uses the built-in default signature pack of
-[Mime-Detective](https://github.com/MediatedCommunications/Mime-Detective). The TrID-derived
-Condensed and Exhaustive packs are deliberately not referenced.
+- Archive containers keep their generic type. A ZIP signature identifies the container, not the
+  format inside it, so ZIP files (and ZIP-based formats such as DOCX) are left as they are.
+- Only the first 64 KiB are read. A signature that falls beyond that window is not found.
+- Detection is best effort: unreadable or malformed files produce no value and never fail the
+  metadata pass.
+- This plugin does not change how SkyCD opens files. It only records the detected type on the
+  catalog entry.
 
-## Build and test
+## Installation
 
-Install the .NET 10 SDK and configure the SkyCD GitHub Packages source with a credential that has
-`read:packages` access.
+### From the SkyCD marketplace (recommended)
 
-```sh
-dotnet restore src/SkyCD.Plugin.Metadata.MimeTypeDetect/SkyCD.Plugin.Metadata.MimeTypeDetect.csproj --locked-mode
-dotnet test tests/SkyCD.Plugin.Metadata.MimeTypeDetect.Tests/SkyCD.Plugin.Metadata.MimeTypeDetect.Tests.csproj --configuration Release
-dotnet pack src/SkyCD.Plugin.Metadata.MimeTypeDetect/SkyCD.Plugin.Metadata.MimeTypeDetect.csproj -c Release --no-restore
-```
+1. Open SkyCD and go to **Options → Plugins**.
+2. Search for "MIME Type Detection" in the marketplace and choose **Install**.
+3. SkyCD activates the plugin; restart is not required.
 
-## Host integration tests
+### Manual installation
 
-The **SkyCD host integration** workflow runs on pull requests and can also be started from the
-Actions tab. It builds this checkout and runs the corresponding SkyCD host tests. To run locally,
-check out SkyCD beside this repository and run:
+1. Download the latest `SkyCD.Plugin.Metadata.MimeTypeDetect.<version>.nupkg` from the
+   [releases page](https://github.com/SkyCD/SkyCD.Plugin.Metadata.MimeTypeDetect/releases).
+2. Extract it and copy the plugin files into a new folder under your SkyCD plugin folder
+   (set under **Options → Plugins → Plugin folder**). The package carries the plugin and its
+   bundled detection library in `lib/net10.0`.
+3. In **Options → Plugins**, rescan the plugin folder if SkyCD does not pick the plugin up.
 
-```sh
-pwsh -File ../SkyCD/tools/scripts/ci/test-standalone-plugin.ps1 -PluginProject src/SkyCD.Plugin.Metadata.MimeTypeDetect/SkyCD.Plugin.Metadata.MimeTypeDetect.csproj
-```
+## Contributing
 
-## Releases
+- Report bugs and request features through [GitHub Issues](https://github.com/SkyCD/SkyCD.Plugin.Metadata.MimeTypeDetect/issues).
+- To contribute, fork the repository and open a pull request against `main`.
+- Development setup: the current .NET SDK; check out [SkyCD](https://github.com/SkyCD/SkyCD) at
+  `main` under `.host/SkyCD` (or point the MSBuild property `SkyCDHostRoot` at that checkout);
+  restore requires access to the SkyCD GitHub Packages feed.
+- The repository has no solution file; build and test each project:
 
-After a version bump merges, tag the commit with the package version prefixed by `v`. GitHub Actions
-builds the package, publishes it to GitHub Packages, and attaches it to the GitHub Release. The
-Pages workflow regenerates the marketplace manifest and the NuGet registration feed from published
-releases.
+  ```sh
+  dotnet build src/SkyCD.Plugin.Metadata.MimeTypeDetect/SkyCD.Plugin.Metadata.MimeTypeDetect.csproj -c Release
+  dotnet test tests/SkyCD.Plugin.Metadata.MimeTypeDetect.Tests/SkyCD.Plugin.Metadata.MimeTypeDetect.Tests.csproj -c Release --no-build
+  ```
 
-[Marketplace manifest](https://skycd.github.io/SkyCD.Plugin.Metadata.MimeTypeDetect/plugins.json) · [NuGet service index](https://skycd.github.io/SkyCD.Plugin.Metadata.MimeTypeDetect/index.json)
+- The tests build their sample files inline: a minimal PNG and PDF byte sequence, and a bare ZIP
+  header used to check that archive containers stay unrefined. Scoring behavior is covered with a
+  fake inspector that returns fixed signature matches.
 
 ## License
 
