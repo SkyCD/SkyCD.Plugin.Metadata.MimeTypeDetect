@@ -78,5 +78,5 @@ the rest of your catalog data stay untouched.
 
 ## License
 
-[Zlib](LICENSE). Bundled dependencies retain their own licenses; see
+Bundled dependencies retain their own licenses; see
 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
