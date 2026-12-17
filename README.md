@@ -30,12 +30,19 @@ the rest of your catalog data stay untouched.
   signature keep the existing type.
 - The plugin also runs ahead of the other metadata plugins, so a refined type is available to
   them for the same file.
+- ZIP containers are refined when their bounded central directory identifies a common format:
+  OOXML documents (`word/document.xml`, `xl/workbook.xml`, `ppt/presentation.xml` with
+  `[Content_Types].xml`), OpenDocument and EPUB (a small stored `mimetype` entry),
+  JAR (`META-INF/MANIFEST.MF`) and APK (`AndroidManifest.xml` with `classes.dex` or
+  `resources.arsc`). Plain or ambiguous ZIPs keep their existing type.
 
 ### Not supported
 
-- Archive containers keep their generic type. A ZIP signature identifies the container, not the
-  format inside it, so ZIP files (and ZIP-based formats such as DOCX) are left as they are.
-- Only the first 64 KiB are read. A signature that falls beyond that window is not found.
+- ZIP refinement never extracts or inflates members. A ZIP64 archive, an encrypted archive, a
+  central directory larger than 256 KiB, more than 4096 entries, or an unsafe member name keeps
+  the generic ZIP type. On a forward-only source only the leading signature is inspected.
+- Only the first 64 KiB are read for signatures. A signature that falls beyond that window is not
+  found.
 - Detection is best effort: unreadable or malformed files produce no value and never fail the
   metadata pass.
 - This plugin does not change how SkyCD opens files. It only records the detected type on the
@@ -72,9 +79,9 @@ the rest of your catalog data stay untouched.
   dotnet test tests/SkyCD.Plugin.Metadata.MimeTypeDetect.Tests/SkyCD.Plugin.Metadata.MimeTypeDetect.Tests.csproj -c Release --no-build
   ```
 
-- The tests build their sample files inline: a minimal PNG and PDF byte sequence, and a bare ZIP
-  header used to check that archive containers stay unrefined. Scoring behavior is covered with a
-  fake inspector that returns fixed signature matches.
+- The tests build their sample files inline: a minimal PNG and PDF byte sequence, synthetic ZIP
+  containers for OOXML, OpenDocument, EPUB, JAR and APK, plus damaged archives. Scoring behavior is
+  covered with a fake inspector that returns fixed signature matches.
 
 ## License
 

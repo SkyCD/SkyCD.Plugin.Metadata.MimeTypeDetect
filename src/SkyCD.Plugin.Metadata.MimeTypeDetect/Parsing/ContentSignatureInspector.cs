@@ -36,6 +36,8 @@ internal sealed class ContentSignatureInspector
         "application/force-download",
         // An archive signature identifies the container, not the format inside it (a DOCX is also a ZIP),
         // so it never refines a type on its own.
+        "application/zip",
+        "application/x-zip",
         "application/x-compressed",
         "application/x-zip-compressed"
     };
@@ -60,7 +62,16 @@ internal sealed class ContentSignatureInspector
         var header = new byte[range.Length];
         var read = await range.ReadAtLeastAsync(header, header.Length, throwOnEndOfStream: false, cancellationToken)
             .ConfigureAwait(false);
-        return Detect(header.AsSpan(0, read));
+        var span = header.AsSpan(0, read);
+        var detected = Detect(span);
+        if (detected is not null)
+        {
+            return detected;
+        }
+
+        return ZipContainerInspector.IsZipHeader(span)
+            ? await ZipContainerInspector.DetectAsync(input, cancellationToken).ConfigureAwait(false)
+            : null;
     }
 
     internal string? Detect(ReadOnlySpan<byte> header)
