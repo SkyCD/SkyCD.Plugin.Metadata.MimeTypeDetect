@@ -17,9 +17,10 @@
             <!-- Ship desktop assets and portable fallbacks. Static libraries and debug symbols are build inputs. -->
             <PluginRuntimeFile Include="$(TargetDir)runtimes/**/*"
                                Exclude="$(TargetDir)runtimes/**/*.pdb;$(TargetDir)runtimes/**/*.a;$(TargetDir)runtimes/**/*.lib" />
+            <!-- NuGet appends each file's RecursiveDir to this directory. -->
             <TfmSpecificPackageFile Include="@(PluginRuntimeFile)"
                                     Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(PluginRuntimeFile.RecursiveDir)', '^(win(-x64|-arm64)?|linux(-x64|-arm64)?|osx(-x64|-arm64)?)[/\\]'))"
-                                    PackagePath="lib/$(TargetFramework)/runtimes/%(PluginRuntimeFile.RecursiveDir)" />
+                                    PackagePath="lib/$(TargetFramework)/runtimes/" />
         </ItemGroup>
     </Target>
 </Project>

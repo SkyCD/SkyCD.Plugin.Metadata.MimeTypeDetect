@@ -19,6 +19,10 @@ the rest of your catalog data stay untouched.
   signature pack of [Mime-Detective](https://github.com/MediatedCommunications/Mime-Detective),
   which covers hundreds of common formats. The file extension plays no part; a PNG is found by
   its signature even if it is named `photo.txt`.
+- When that pack has no match for non-ZIP content, the plugin consults libmagic's compiled magic
+  database through [MimeMagic](https://github.com/si618/Mime). The fallback adds formats such as
+  AVI, FLV and SVG, and is never used for ZIP containers because the dedicated ZIP inspection
+  below is more precise.
 - The plugin only acts when the recorded type is missing or generic: placeholders such as
   `*/*`, `application/octet-stream`, download placeholders, and archive aliases like
   `application/x-zip-compressed`. A type that is already specific is never replaced.
@@ -43,6 +47,9 @@ the rest of your catalog data stay untouched.
   the generic ZIP type. On a forward-only source only the leading signature is inspected.
 - Only the first 64 KiB are read for signatures. A signature that falls beyond that window is not
   found.
+- The libmagic fallback ships native libraries for Windows, Linux and macOS. If the native
+  library or its database cannot load, the plugin records no type. libmagic's plain-text guess
+  is ignored so ASCII content without a signature keeps its existing type.
 - Detection is best effort: unreadable or malformed files produce no value and never fail the
   metadata pass.
 - This plugin does not change how SkyCD opens files. It only records the detected type on the
@@ -61,8 +68,9 @@ the rest of your catalog data stay untouched.
 1. Download the latest `SkyCD.Plugin.Metadata.MimeTypeDetect.<version>.nupkg` from the
    [releases page](https://github.com/SkyCD/SkyCD.Plugin.Metadata.MimeTypeDetect/releases).
 2. Extract it and copy the plugin files into a new folder under your SkyCD plugin folder
-   (set under **Options → Plugins → Plugin folder**). The package carries the plugin and its
-   bundled detection library in `lib/net10.0`.
+   (set under **Options → Plugins → Plugin folder**). The package carries the plugin, its
+   bundled detection libraries and the native detection files for each platform in
+   `lib/net10.0`.
 3. In **Options → Plugins**, rescan the plugin folder if SkyCD does not pick the plugin up.
 
 ## Contributing
@@ -80,8 +88,9 @@ the rest of your catalog data stay untouched.
   ```
 
 - The tests build their sample files inline: a minimal PNG and PDF byte sequence, synthetic ZIP
-  containers for OOXML, OpenDocument, EPUB, JAR and APK, plus damaged archives. Scoring behavior is
-  covered with a fake inspector that returns fixed signature matches.
+  containers for OOXML, OpenDocument, EPUB, JAR and APK, plus damaged archives. Scoring behavior
+  and the libmagic fallback ordering are covered with fake inspectors that return fixed results,
+  and one test loads the bundled libmagic library to detect a PNG.
 
 ## License
 

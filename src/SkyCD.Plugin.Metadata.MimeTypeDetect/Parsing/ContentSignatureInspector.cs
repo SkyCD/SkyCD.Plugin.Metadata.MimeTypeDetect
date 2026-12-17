@@ -14,7 +14,8 @@ namespace SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing;
 /// Refines a generic source type from its leading bytes using Mime-Detective's default signature pack. The
 /// default pack is unrestricted; the TrID-derived Condensed and Exhaustive packs are deliberately not used.
 /// Detection is conservative: a type is reported only when every highest-ranked match agrees on one specific
-/// value, so ambiguous signatures and archive containers keep the existing type.
+/// value, so ambiguous signatures and archive containers keep the existing type. When the default pack has no
+/// match, libmagic's database is consulted as a fallback for non-ZIP content.
 /// </summary>
 internal sealed class ContentSignatureInspector
 {
@@ -42,17 +43,33 @@ internal sealed class ContentSignatureInspector
         "application/x-zip-compressed"
     };
 
+    // libmagic labels any ASCII-looking content as text/plain; that heuristic is not a signature, so the
+    // fallback keeps the existing type for plain text.
+    private static readonly HashSet<string> FallbackNonSpecificTypes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "text/plain"
+    };
+
     private static readonly Lazy<IContentInspector> Shared =
         new(CreateInspector, LazyThreadSafetyMode.ExecutionAndPublication);
 
     private readonly IContentInspector inspector;
+    private readonly IContentSignatureFallback fallback;
 
-    public ContentSignatureInspector() : this(Shared.Value)
+    public ContentSignatureInspector() : this(Shared.Value, new LibMagicSignatureInspector())
     {
     }
 
-    internal ContentSignatureInspector(IContentInspector inspector) =>
+    internal ContentSignatureInspector(IContentInspector inspector)
+        : this(inspector, new LibMagicSignatureInspector())
+    {
+    }
+
+    internal ContentSignatureInspector(IContentInspector inspector, IContentSignatureFallback fallback)
+    {
         this.inspector = inspector ?? throw new ArgumentNullException(nameof(inspector));
+        this.fallback = fallback ?? throw new ArgumentNullException(nameof(fallback));
+    }
 
     /// <summary>Returns the detected type, or null when the bytes are empty, unknown or ambiguous.</summary>
     public async Task<string?> DetectAsync(MetadataGatheringInput input, CancellationToken cancellationToken)
@@ -69,9 +86,37 @@ internal sealed class ContentSignatureInspector
             return detected;
         }
 
-        return ZipContainerInspector.IsZipHeader(span)
-            ? await ZipContainerInspector.DetectAsync(input, cancellationToken).ConfigureAwait(false)
-            : null;
+        if (ZipContainerInspector.IsZipHeader(span))
+        {
+            return await ZipContainerInspector.DetectAsync(input, cancellationToken).ConfigureAwait(false);
+        }
+
+        cancellationToken.ThrowIfCancellationRequested();
+        return DetectFallback(span);
+    }
+
+    internal string? DetectFallback(ReadOnlySpan<byte> header)
+    {
+        if (header.IsEmpty)
+        {
+            return null;
+        }
+
+        string? detected;
+        try
+        {
+            detected = fallback.Detect(header);
+        }
+        catch (Exception)
+        {
+            // The fallback is best effort as well: an unusable native library must not fail the metadata pass.
+            return null;
+        }
+
+        var candidate = Normalize(detected);
+        return candidate is null || GenericTypes.Contains(candidate) || FallbackNonSpecificTypes.Contains(candidate)
+            ? null
+            : candidate;
     }
 
     internal string? Detect(ReadOnlySpan<byte> header)
