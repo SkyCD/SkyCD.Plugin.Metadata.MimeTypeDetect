@@ -3,7 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
 
-namespace SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing;
+namespace SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing.Signatures;
 
 /// <summary>
 /// One step in the signature detection chain. Detectors are consulted in order until one returns a specific

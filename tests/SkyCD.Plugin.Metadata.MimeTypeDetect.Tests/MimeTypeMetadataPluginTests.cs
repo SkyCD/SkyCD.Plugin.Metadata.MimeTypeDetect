@@ -12,7 +12,8 @@ using System.Threading.Tasks;
 using MimeDetective;
 using MimeDetective.Engine;
 using MimeDetective.Storage;
-using SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing;
+using SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing.Detectors;
+using SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing.Signatures;
 using SkyCD.SDK.Capabilities.Media;
 using Xunit;
 

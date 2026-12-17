@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing;
+using SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing.MimeTypes;
+using SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing.Signatures;
 using SkyCD.SDK.Capabilities.Media;
 
 namespace SkyCD.Plugin.Metadata.MimeTypeDetect;

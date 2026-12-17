@@ -5,9 +5,10 @@ using System.IO;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing.Signatures;
 using SkyCD.SDK.Capabilities.Media;
 
-namespace SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing;
+namespace SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing.Detectors;
 
 /// <summary>
 /// Identifies common ZIP-based formats from the bounded central directory and, for ODF and EPUB, the small

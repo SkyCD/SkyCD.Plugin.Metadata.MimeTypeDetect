@@ -2,9 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing.Detectors;
 using SkyCD.SDK.Capabilities.Media;
 
-namespace SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing;
+namespace SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing.Signatures;
 
 /// <summary>
 /// Runs the registered content signature detectors in order and returns the first specific type one of them

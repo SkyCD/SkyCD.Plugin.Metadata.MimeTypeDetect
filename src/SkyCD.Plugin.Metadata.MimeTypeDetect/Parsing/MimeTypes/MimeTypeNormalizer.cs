@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing;
+namespace SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing.MimeTypes;
 
 /// <summary>Shared MIME type normalization and the generic placeholders that are never treated as detected types.</summary>
 internal static class MimeTypeNormalizer

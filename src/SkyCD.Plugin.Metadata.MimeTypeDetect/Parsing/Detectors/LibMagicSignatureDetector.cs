@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using HeyRed.Mime;
+using SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing.MimeTypes;
+using SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing.Signatures;
 using SkyCD.SDK.Capabilities.Media;
 
-namespace SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing;
+namespace SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing.Detectors;
 
 /// <summary>
 /// Last-resort detector backed by libmagic's compiled magic database through MimeMagic. It runs only for

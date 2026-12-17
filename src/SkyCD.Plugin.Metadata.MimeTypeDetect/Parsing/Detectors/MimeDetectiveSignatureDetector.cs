@@ -5,9 +5,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using MimeDetective;
 using MimeDetective.Engine;
+using SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing.MimeTypes;
+using SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing.Signatures;
 using SkyCD.SDK.Capabilities.Media;
 
-namespace SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing;
+namespace SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing.Detectors;
 
 /// <summary>
 /// Primary detector backed by Mime-Detective's default signature pack. The default pack is unrestricted; the
