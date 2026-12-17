@@ -19,7 +19,7 @@ public sealed class MimeTypeMetadataPlugin : IMetadataGatherer
     public string DisplayName => "Mime Type Metadata";
     public bool IsSupported(MetadataGatheringInput input) =>
         input.FileName is not null &&
-        ContentSignatureInspector.CanRefine(input.MimeType);
+        MimeTypeNormalizer.CanRefine(input.MimeType);
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>

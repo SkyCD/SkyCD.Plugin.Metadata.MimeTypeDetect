@@ -168,42 +168,42 @@ public sealed class MimeTypeMetadataPluginTests
     }
 
     [Fact]
-    public void Detect_ReportsTheSingleSpecificTypeOfTheBestMatches()
+    public void MimeDetectiveDetector_ReportsTheSingleSpecificTypeOfTheBestMatches()
     {
-        var inspector = new ContentSignatureInspector(new FakeInspector(
+        var detector = new MimeDetectiveSignatureDetector(new FakeInspector(
             Match(8000, "image/png"),
             Match(8000, "image/png"),
             Match(4000, "application/x-compressed")));
 
-        Assert.Equal("image/png", inspector.Detect([0x00]));
+        Assert.Equal("image/png", detector.Detect([0x00]));
     }
 
     [Fact]
-    public void Detect_KeepsTheTypeWhenTheBestMatchesDisagree()
+    public void MimeDetectiveDetector_KeepsTheTypeWhenTheBestMatchesDisagree()
     {
-        var inspector = new ContentSignatureInspector(new FakeInspector(
+        var detector = new MimeDetectiveSignatureDetector(new FakeInspector(
             Match(8000, "image/png"),
             Match(8000, "image/jpeg")));
 
-        Assert.Null(inspector.Detect([0x00]));
+        Assert.Null(detector.Detect([0x00]));
     }
 
     [Fact]
-    public void Detect_KeepsTheTypeWhenTheBestMatchIsGeneric()
+    public void MimeDetectiveDetector_KeepsTheTypeWhenTheBestMatchIsGeneric()
     {
-        var inspector = new ContentSignatureInspector(new FakeInspector(
+        var detector = new MimeDetectiveSignatureDetector(new FakeInspector(
             Match(8000, "application/x-compressed"),
             Match(4000, "image/png")));
 
-        Assert.Null(inspector.Detect([0x00]));
+        Assert.Null(detector.Detect([0x00]));
     }
 
     [Fact]
-    public void DetectFallback_ReportsTheNormalizedSpecificType()
+    public void LibMagicDetector_ReportsTheNormalizedSpecificType()
     {
-        var inspector = new ContentSignatureInspector(new FakeInspector(), new FakeFallback("Image/X-Custom; charset=binary"));
+        var detector = new LibMagicSignatureDetector(_ => "Image/X-Custom; charset=binary");
 
-        Assert.Equal("image/x-custom", inspector.DetectFallback([0x00]));
+        Assert.Equal("image/x-custom", detector.Detect([0x00]));
     }
 
     [Theory]
@@ -212,64 +212,100 @@ public sealed class MimeTypeMetadataPluginTests
     [InlineData("application/octet-stream")]
     [InlineData("application/zip")]
     [InlineData("text/plain; charset=us-ascii")]
-    public void DetectFallback_IgnoresMissingGenericAndPlainTextResults(string? result)
+    public void LibMagicDetector_IgnoresMissingGenericAndPlainTextResults(string? result)
     {
-        var inspector = new ContentSignatureInspector(new FakeInspector(), new FakeFallback(result));
+        var detector = new LibMagicSignatureDetector(_ => result);
 
-        Assert.Null(inspector.DetectFallback([0x00]));
+        Assert.Null(detector.Detect([0x00]));
     }
 
     [Fact]
-    public void DetectFallback_ReturnsNullWhenTheFallbackFails()
+    public void LibMagicDetector_ReturnsNullWhenTheFallbackFails()
     {
-        var inspector = new ContentSignatureInspector(new FakeInspector(), new ThrowingFallback());
+        var detector = new LibMagicSignatureDetector(_ => throw new InvalidOperationException("unavailable"));
 
-        Assert.Null(inspector.DetectFallback([0x00]));
+        Assert.Null(detector.Detect([0x00]));
     }
 
     [Fact]
-    public async Task GatherAsync_UsesLibMagicFallbackWhenMimeDetectiveHasNoMatch()
+    public async Task GatherAsync_UsesLibMagicDetectorWhenMimeDetectiveHasNoMatch()
     {
-        var fallback = new FakeFallback("application/x-fallback");
-        var plugin = new MimeTypeMetadataPlugin(new ContentSignatureInspector(new FakeInspector(), fallback));
+        var fallbackCalls = 0;
+        var fallback = new LibMagicSignatureDetector(_ =>
+        {
+            fallbackCalls++;
+            return "application/x-fallback";
+        });
+        var plugin = new MimeTypeMetadataPlugin(new ContentSignatureInspector(
+            new MimeDetectiveSignatureDetector(new FakeInspector()), fallback));
 
         Assert.Equal("application/x-fallback",
             await DetectAsync(plugin, Encoding.ASCII.GetBytes("content without a known signature")));
-        Assert.Equal(1, fallback.Calls);
+        Assert.Equal(1, fallbackCalls);
     }
 
     [Fact]
-    public async Task GatherAsync_SkipsLibMagicFallbackWhenMimeDetectiveMatches()
+    public async Task GatherAsync_SkipsLibMagicDetectorWhenMimeDetectiveMatches()
     {
-        var fallback = new FakeFallback("application/x-fallback");
-        var plugin = new MimeTypeMetadataPlugin(
-            new ContentSignatureInspector(new FakeInspector(Match(8000, "image/png")), fallback));
+        var fallbackCalls = 0;
+        var fallback = new LibMagicSignatureDetector(_ =>
+        {
+            fallbackCalls++;
+            return "application/x-fallback";
+        });
+        var plugin = new MimeTypeMetadataPlugin(new ContentSignatureInspector(
+            new MimeDetectiveSignatureDetector(new FakeInspector(Match(8000, "image/png"))), fallback));
 
         Assert.Equal("image/png", await DetectAsync(plugin, [0x00]));
-        Assert.Equal(0, fallback.Calls);
+        Assert.Equal(0, fallbackCalls);
     }
 
     [Fact]
-    public async Task GatherAsync_DoesNotUseLibMagicFallbackForZipContainers()
+    public async Task GatherAsync_DoesNotUseLibMagicDetectorForZipContainers()
     {
-        var fallback = new FakeFallback("application/x-fallback");
-        var plugin = new MimeTypeMetadataPlugin(new ContentSignatureInspector(new FakeInspector(), fallback));
+        var fallbackCalls = 0;
+        var fallback = new LibMagicSignatureDetector(_ =>
+        {
+            fallbackCalls++;
+            return "application/x-fallback";
+        });
+        var plugin = new MimeTypeMetadataPlugin(new ContentSignatureInspector(
+            new MimeDetectiveSignatureDetector(new FakeInspector()),
+            new ZipContainerInspector(),
+            fallback));
 
         Assert.Null(await DetectAsync(plugin, ZipHeader));
-        Assert.Equal(0, fallback.Calls);
+        Assert.Equal(0, fallbackCalls);
     }
 
     [Fact]
-    public void LibMagicFallback_DetectsPngThroughTheBundledNativeLibrary()
+    public async Task DetectAsync_StopsAtTheFirstDetectorThatFindsAType()
     {
-        var inspector = new LibMagicSignatureInspector();
+        var first = new FakeSignatureDetector("image/png");
+        var second = new FakeSignatureDetector("image/jpeg");
+        using var source = new ByteSource([0x00]);
+        using var input = new MetadataGatheringInput("source.bin", source)
+        {
+            MimeType = "application/octet-stream"
+        };
 
-        Assert.Equal("image/png", inspector.Detect(Png));
-        Assert.Null(inspector.Detect([]));
+        Assert.Equal("image/png",
+            await new ContentSignatureInspector(first, second).DetectAsync(input, CancellationToken.None));
+        Assert.Equal(1, first.Calls);
+        Assert.Equal(0, second.Calls);
     }
 
     [Fact]
-    public async Task GatherAsync_RefinesSvgThroughLibMagicFallback()
+    public void LibMagicDetector_DetectsPngThroughTheBundledNativeLibrary()
+    {
+        var detector = new LibMagicSignatureDetector();
+
+        Assert.Equal("image/png", detector.Detect(Png));
+        Assert.Null(detector.Detect([]));
+    }
+
+    [Fact]
+    public async Task GatherAsync_RefinesSvgThroughLibMagicDetector()
     {
         var svg = Encoding.ASCII.GetBytes("<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>");
 
@@ -357,21 +393,18 @@ public sealed class MimeTypeMetadataPluginTests
             [.. matches];
     }
 
-    private sealed class FakeFallback(string? result) : IContentSignatureFallback
+    private sealed class FakeSignatureDetector(string? result) : IContentSignatureDetector
     {
         public int Calls { get; private set; }
 
-        public string? Detect(ReadOnlySpan<byte> header)
+        public bool AppliesTo(ReadOnlySpan<byte> header) => true;
+
+        public ValueTask<string?> DetectAsync(MetadataGatheringInput input, ReadOnlyMemory<byte> header,
+            CancellationToken cancellationToken)
         {
             Calls++;
-            return result;
+            return ValueTask.FromResult(result);
         }
-    }
-
-    private sealed class ThrowingFallback : IContentSignatureFallback
-    {
-        public string? Detect(ReadOnlySpan<byte> header) =>
-            throw new InvalidOperationException("fallback unavailable");
     }
 
     private sealed class ByteSource(byte[] content) : MemoryStream(content, writable: false)

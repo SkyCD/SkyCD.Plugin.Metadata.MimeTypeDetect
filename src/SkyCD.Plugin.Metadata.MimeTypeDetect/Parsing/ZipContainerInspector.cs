@@ -14,7 +14,7 @@ namespace SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing;
 /// stored <c>mimetype</c> header. Nothing is extracted or inflated, and archives that exceed the read,
 /// entry or name limits fall back to the generic ZIP type.
 /// </summary>
-internal static class ZipContainerInspector
+internal sealed class ZipContainerInspector : IContentSignatureDetector
 {
     internal const int MaxTailBytes = 66_560;
     internal const int MaxCentralDirectoryBytes = 256 * 1024;
@@ -36,7 +36,10 @@ internal static class ZipContainerInspector
         header.Length >= sizeof(uint) &&
         BinaryPrimitives.ReadUInt32LittleEndian(header) is LocalHeaderSignature or EndOfCentralDirectorySignature;
 
-    internal static async Task<string?> DetectAsync(MetadataGatheringInput input, CancellationToken cancellationToken)
+    public bool AppliesTo(ReadOnlySpan<byte> header) => IsZipHeader(header);
+
+    public async ValueTask<string?> DetectAsync(MetadataGatheringInput input, ReadOnlyMemory<byte> header,
+        CancellationToken cancellationToken)
     {
         try
         {
