@@ -73,6 +73,19 @@ the rest of your catalog data stay untouched.
    `lib/net10.0`.
 3. In **Options → Plugins**, rescan the plugin folder if SkyCD does not pick the plugin up.
 
+## License
+
+[Zlib](LICENSE). Bundled dependencies retain their own licenses:
+
+- [Mime-Detective](third-party-licenses/Mime-Detective) (MIT-based)
+- [MimeMagic](third-party-licenses/MimeMagic) (MIT)
+- [MimeTypesMap](third-party-licenses/MimeTypesMap) (MIT)
+- [libmagic](third-party-licenses/libmagic) (BSD-2-Clause)
+- [libiconv](third-party-licenses/libiconv) (LGPL-2.1)
+- [libintl](third-party-licenses/libintl) (LGPL-2.1)
+- [libtre](third-party-licenses/libtre) (BSD-2-Clause)
+- [libsystre](third-party-licenses/libsystre) (BSD-2-Clause)
+
 ## Contributing
 
 - Report bugs and request features through [GitHub Issues](https://github.com/SkyCD/SkyCD.Plugin.Metadata.MimeTypeDetect/issues).
@@ -91,8 +104,3 @@ the rest of your catalog data stay untouched.
   containers for OOXML, OpenDocument, EPUB, JAR and APK, plus damaged archives. Scoring behavior
   and the libmagic fallback ordering are covered with fake inspectors that return fixed results,
   and one test loads the bundled libmagic library to detect a PNG.
-
-## License
-
-Bundled dependencies retain their own licenses; see
-[THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
