@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing;
+using SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing.MimeTypes;
+using SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing.Signatures;
 using SkyCD.SDK.Capabilities.Media;
 
 namespace SkyCD.Plugin.Metadata.MimeTypeDetect;
@@ -19,7 +20,7 @@ public sealed class MimeTypeMetadataPlugin : IMetadataGatherer
     public string DisplayName => "Mime Type Metadata";
     public bool IsSupported(MetadataGatheringInput input) =>
         input.FileName is not null &&
-        ContentSignatureInspector.CanRefine(input.MimeType);
+        MimeTypeNormalizer.CanRefine(input.MimeType);
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>

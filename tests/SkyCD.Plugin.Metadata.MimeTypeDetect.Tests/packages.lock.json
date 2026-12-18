@@ -64,6 +64,19 @@
         "resolved": "25.8.1",
         "contentHash": "PxCKFfrFxc6rdiVliZjmOlYQ246KY45RDNRwyvG7UVhbyYn/W4nX5sOBcyUWuX8F9vRJ2Vy7jmBnvYqvuMSrtw=="
       },
+      "MimeMagic": {
+        "type": "Transitive",
+        "resolved": "4.0.3",
+        "contentHash": "zYa0gZLpQr5TdeY6Rr/+exFCfvUk0naJPulB/f0nR4iEO07PXHi3eI7iw6/iqWiifa0FovjbW8gYvzfa1JGr/A==",
+        "dependencies": {
+          "MimeTypesMap": "1.0.9"
+        }
+      },
+      "MimeTypesMap": {
+        "type": "Transitive",
+        "resolved": "1.0.9",
+        "contentHash": "M0TuSCwL1a8QV0VKw8ysY4AIs6v/Aor3N7GXQeqgNlAvqjx9Kj9KxNd09Pg5RzpY1tCOU8mkrfYBi1Lxwj8quQ=="
+      },
       "xunit.abstractions": {
         "type": "Transitive",
         "resolved": "2.0.3",
@@ -108,6 +121,7 @@
         "type": "Project",
         "dependencies": {
           "Mime-Detective": "[25.8.1, )",
+          "MimeMagic": "[4.0.3, )",
           "SkyCD.SDK": "[3.0.0-alpha.86, 3.0.0-alpha.86]"
         }
       }
