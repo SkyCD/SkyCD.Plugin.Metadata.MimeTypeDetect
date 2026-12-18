@@ -1,0 +1,9 @@
+libintl-8.dll
+GNU gettext runtime
+License: LGPL-2.1
+Bundled unmodified by MimeMagic 4.0.3.
+Bundling source: https://github.com/msys2/MINGW-packages
+
+SkyCD ships this shared library unmodified as a separate, replaceable file alongside the plugin.
+The full GNU LGPL 2.1 text is LGPL-2.1.txt in this directory.
+Upstream license text: https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html
