@@ -332,10 +332,9 @@ public sealed class MimeTypeMetadataPluginTests
         Stream source, string mimeType)
     {
         var properties = new Dictionary<string, object> { [KnownPropertyKeys.MimeType] = mimeType };
-        var target = MetadataTarget.Text("source.bin");
         using var input = new MetadataGatheringInput("source.bin", source) { MimeType = mimeType };
         Assert.True(plugin.IsSupported(input));
-        var result = await plugin.GatherAsync(target, properties, input, CancellationToken.None);
+        var result = await plugin.GatherAsync(input, properties, CancellationToken.None);
         if (result.Skipped)
         {
             Assert.Equal(mimeType, properties[KnownPropertyKeys.MimeType]);

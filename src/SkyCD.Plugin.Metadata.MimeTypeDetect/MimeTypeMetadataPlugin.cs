@@ -22,10 +22,6 @@ public sealed class MimeTypeMetadataPlugin : IMetadataGatherer
         input.FileName is not null &&
         MimeTypeNormalizer.CanRefine(input.MimeType);
 
-    Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
-        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
-        Task.FromResult(MetadataGatheringResult.Skip(SourceId));
-
     public const string PluginIdValue = "skycd.metadata-mime-type";
 
     private readonly ContentSignatureInspector inspector;
@@ -40,8 +36,8 @@ public sealed class MimeTypeMetadataPlugin : IMetadataGatherer
     public int GatheringPriority => 1000;
     public bool IsOptIn => false;
 
-    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
-        IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataGatheringInput input, IDictionary<string, object> properties,
+        CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var detected = await inspector.DetectAsync(input, cancellationToken).ConfigureAwait(false);
