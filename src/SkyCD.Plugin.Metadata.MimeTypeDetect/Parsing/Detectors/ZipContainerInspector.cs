@@ -6,7 +6,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing.Signatures;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 
 namespace SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing.Detectors;
 

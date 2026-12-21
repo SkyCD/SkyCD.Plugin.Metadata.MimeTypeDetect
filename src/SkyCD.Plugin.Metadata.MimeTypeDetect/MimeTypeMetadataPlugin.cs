@@ -1,11 +1,11 @@
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System.Collections.Generic;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing.MimeTypes;
 using SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing.Signatures;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 
 namespace SkyCD.Plugin.Metadata.MimeTypeDetect;
 
@@ -14,7 +14,7 @@ namespace SkyCD.Plugin.Metadata.MimeTypeDetect;
 /// providers in priority order, so a detected
 /// type is available to later gatherers for the same file.
 /// </summary>
-public sealed class MimeTypeMetadataPlugin : IMetadataGatherer
+public sealed class MimeTypeMetadataPlugin : IMetadataGathererCapability
 {
     public string SourceId => "skycd.file.mime-type";
     public string DisplayName => "Mime Type Metadata";

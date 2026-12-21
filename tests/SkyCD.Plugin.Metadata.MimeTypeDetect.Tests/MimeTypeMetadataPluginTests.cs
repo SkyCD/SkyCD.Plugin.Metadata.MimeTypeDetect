@@ -1,4 +1,4 @@
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
@@ -14,7 +14,7 @@ using MimeDetective.Engine;
 using MimeDetective.Storage;
 using SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing.Detectors;
 using SkyCD.Plugin.Metadata.MimeTypeDetect.Parsing.Signatures;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using Xunit;
 
 namespace SkyCD.Plugin.Metadata.MimeTypeDetect.Tests;
